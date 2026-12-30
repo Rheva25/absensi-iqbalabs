@@ -22,7 +22,11 @@ const config: NextConfig = {
   outputFileTracingIncludes: { '/*': ['./drizzle/**/*'] },
   poweredByHeader: false,
   serverExternalPackages: ['mysql2'],
-  experimental: { serverActions: { bodySizeLimit: '2mb' } },
+  experimental: {
+    serverActions: { bodySizeLimit: '2mb' },
+    // Server build Hostinger memblokir koneksi loopback yang dipakai Turbopack untuk PostCSS.
+    turbopackPluginRuntimeStrategy: 'workerThreads',
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
