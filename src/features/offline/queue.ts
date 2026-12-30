@@ -29,7 +29,9 @@ export async function sendEvent(event: Omit<QueuedEvent, 'state' | 'message'>, o
     if (response.ok) return { kind: 'ok' }
     if (response.status >= 500 || response.status === 429) return { kind: 'gagal' }
     const data = (await response.json().catch(() => null)) as { message?: string; field?: string } | null
-    return { kind: 'ditolak', message: data?.message ?? 'Absen ditolak server.', field: data?.field }
+    // Aplikasi selalu menjawab dengan JSON. Selain itu berarti dicegat jaringan atau penyaring hosting, jadi dicoba lagi.
+    if (!data?.message) return { kind: 'gagal' }
+    return { kind: 'ditolak', message: data.message, field: data.field }
   } catch {
     return { kind: 'gagal' }
   }

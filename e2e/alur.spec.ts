@@ -119,6 +119,20 @@ test('respons server hilang: pengiriman ulang tidak mencatat dua kali', async ({
   await expect(page.getByRole('listitem').filter({ hasText: 'Absen masuk' })).toHaveCount(1)
 })
 
+test('dicegat penyaring hosting: absen tetap di antrean, bukan dianggap ditolak', async ({ page }) => {
+  await enter(page, 'Karyawan')
+  let first = true
+  await page.route('**/api/absen', async (route) => {
+    if (!first) return route.continue()
+    first = false
+    await route.fulfill({ status: 403, contentType: 'text/html', body: '<html>Memeriksa peramban</html>' })
+  })
+  await checkIn(page)
+  await expect(page.getByText(/menunggu dikirim/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(/1 absen offline terkirim/)).toBeVisible()
+})
+
 test('ganti peran saat antrean belum terkirim: absen tidak pindah orang', async ({ page }) => {
   await enter(page, 'Karyawan')
   let blocked = true
