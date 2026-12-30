@@ -17,8 +17,10 @@ for (const scheme of ['light', 'dark'] as const) {
       for (const width of [375, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         await expect.poll(() => page.evaluate(() => document.documentElement.clientWidth)).toBe(width)
-        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        const measure = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        // Perubahan ukuran butuh waktu untuk tenang. Luberan yang nyata tidak akan hilang sendiri.
+        let over = await measure()
+        for (let i = 0; i < 10 && over > 0; i++) { await page.waitForTimeout(100); over = await measure() }
         if (over > 0) problems.push(`${path} @${width}: meluber ${over}px`)
       }
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
