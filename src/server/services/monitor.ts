@@ -101,3 +101,12 @@ export async function listAudit(ctx: Ctx, before?: number, limit = 50) {
   if (ctx.me.role !== 'hr') return []
   return ctx.db.select().from(auditLogs).where(and(eq(auditLogs.roomId, ctx.room.id), before ? lt(auditLogs.id, before) : undefined)).orderBy(desc(auditLogs.id)).limit(limit)
 }
+
+/** Sel hari untuk sekumpulan catatan yang tanggalnya berbeda-beda. */
+export async function eachDay(ctx: Ctx, items: { row: { workDate: string }; person: Employee }[]): Promise<DayCell[]> {
+  if (!items.length) return []
+  const dates = items.map((i) => i.row.workDate).sort()
+  const people = [...new Map(items.map((i) => [i.person.id, i.person])).values()]
+  const cell = await loadDays(ctx.db, ctx.room, people, dates[0]!, dates.at(-1)!, ctx.now)
+  return items.map((i) => cell(i.person.id, i.row.workDate))
+}

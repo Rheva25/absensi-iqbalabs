@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { and, eq, gte, inArray, lte, ne } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, lte, ne } from 'drizzle-orm'
 import { z } from 'zod'
 import { canDecide, initialStage, isPending, KIND_LABEL, nextStatus, type RequestKind } from '@/domain/approval'
 import { balance, countByYear, LEAVE_TYPES, MAX_RANGE_DAYS, usesBalance, validateLeave, workdaysIn, type Balance, type LeaveType } from '@/domain/leave'
@@ -267,3 +267,7 @@ export async function resyncLeaveDays(tx: Tx, ctx: Ctx, start: string, end: stri
   return touched
 }
 
+
+export async function myRequests(ctx: Ctx, limit = 50): Promise<RequestRow[]> {
+  return ctx.db.select().from(requests).where(and(eq(requests.roomId, ctx.room.id), eq(requests.employeeId, ctx.me.id))).orderBy(desc(requests.createdAt)).limit(limit)
+}
