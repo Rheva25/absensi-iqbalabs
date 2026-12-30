@@ -26,6 +26,14 @@ describe('ruang demo', () => {
     await expect(recordEvent(ctx, event('k01'))).resolves.toMatchObject({ workDate: date })
   })
 
+  it('pengunjung yang datang malam tidak melihat peran demo berstatus Alpa', async () => {
+    const now = atWib('2026-11-18', 21 * 60)
+    const { room } = await makeRoom(now)
+    const people = (await listEmployees(db(), room.id)).filter((p) => p.persona)
+    const cell = await loadDays(db(), room, people, '2026-11-18', '2026-11-18', now)
+    expect(people.map((p) => cell(p.id, '2026-11-18').result.status)).not.toContain('alpa')
+  })
+
   it('data contoh masuk akal: 24 karyawan, 90 hari riwayat, tidak ada waktu di masa depan', async () => {
     const { room, today } = await makeRoom()
     const people = await listEmployees(db(), room.id)

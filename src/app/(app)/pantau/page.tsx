@@ -45,7 +45,7 @@ export default async function Pantau({ searchParams }: { searchParams: Promise<{
         </Panel>
       )}
 
-      <dl className="mb-6 flex flex-wrap gap-x-10 gap-y-4">
+      <dl className="mb-6 grid grid-cols-3 gap-x-4 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10">
         {([['Sudah masuk', is('hadir', 'terlambat', 'pulang_cepat', 'tidak_lengkap')], ['Terlambat', rows.filter((r) => r.cell.result.lateMin > 0).length], ['Belum absen', is('belum')], ['Cuti, sakit, izin', is('cuti', 'sakit', 'izin')], ['Alpa', is('alpa')], ['Tanpa jadwal', idle.length]] as const).map(([k, v]) => (
           <div key={k}><dd className="tabular text-3xl font-extrabold">{v}</dd><dt className="text-sm text-muted">{k}</dt></div>
         ))}

@@ -39,7 +39,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
         <PrintButton />
       </PageHeader>
       {rows.length ? (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface print:overflow-visible print:border-0" role="region" aria-label="Rekap absensi" tabIndex={0}>
+        <div className="relative overflow-x-auto rounded-xl border border-line bg-surface print:overflow-visible print:border-0" role="region" aria-label="Rekap absensi" tabIndex={0}>
           <table className="tabular w-full min-w-[68rem] border-collapse text-sm print:min-w-0 print:text-[9pt]">
             <thead><tr className="text-left text-muted"><th scope="col" className="sticky left-0 bg-surface px-4 py-3 font-semibold">Karyawan</th>{COLS.map((c) => <th scope="col" key={c.label} className="px-3 py-3 text-right font-semibold">{c.label}</th>)}</tr></thead>
             {groups.map((g) => (

@@ -25,6 +25,7 @@ export default async function Jadwal({ searchParams }: { searchParams: Promise<{
   const cell = await loadDays(ctx.db, ctx.room, [ctx.me], from, to, ctx.now)
   const days = eachDate(from, to).map((d) => cell(ctx.me.id, d))
   const inMonth = days.filter((c) => c.date >= first && c.date <= last)
+  const past = month === current ? inMonth.filter((c) => c.date < today) : []
   const link = (m: string) => `/jadwal?bulan=${m}`
   return (
     <>
@@ -47,17 +48,31 @@ export default async function Jadwal({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface md:hidden">
-        {inMonth.map((c) => {
-          const t = text(c)
-          return (
-            <li key={c.date} aria-current={c.date === today ? 'date' : undefined} className={cx('flex min-h-13 items-center gap-3 px-4 py-2', c.date === today && 'bg-accent-soft')}>
-              <span className="w-24 shrink-0 text-sm"><span className="font-semibold">{shortDate(c.date)}</span><span className="block text-muted">{dayName(c.date)}</span></span>
-              {t ? <span className="text-sm"><span className={cx('font-semibold', c.plan.kind === 'holiday' && 'text-bad', c.leave && 'text-leave')}>{t.title}</span>{t.sub && <span className="tabular block text-muted">{t.sub}</span>}</span> : <span className="text-sm text-muted">Tidak ada jadwal</span>}
-            </li>
-          )
-        })}
-      </ul>
+      <div className="md:hidden">
+        {past.length > 0 && (
+          <details className="mb-3">
+            <summary className="inline-flex min-h-11 items-center text-sm font-semibold text-accent">Tampilkan {past.length} hari yang sudah lewat</summary>
+            <DayRows days={past} today={today} />
+          </details>
+        )}
+        <DayRows days={inMonth.filter((c) => !past.includes(c))} today={today} />
+      </div>
     </>
+  )
+}
+
+function DayRows({ days, today }: { days: DayCell[]; today: string }) {
+  return (
+    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+      {days.map((c) => {
+        const t = text(c)
+        return (
+          <li key={c.date} aria-current={c.date === today ? 'date' : undefined} className={cx('flex min-h-13 items-center gap-3 px-4 py-2', c.date === today && 'bg-accent-soft')}>
+            <span className="w-24 shrink-0 text-sm"><span className="font-semibold">{shortDate(c.date)}</span><span className="block text-muted">{dayName(c.date)}</span></span>
+            {t ? <span className="text-sm"><span className={cx('font-semibold', c.plan.kind === 'holiday' && 'text-bad', c.leave && c.plan.kind === 'work' && 'text-leave')}>{t.title}</span>{t.sub && <span className="tabular block text-muted">{t.sub}</span>}</span> : <span className="text-sm text-muted">Tidak ada jadwal</span>}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

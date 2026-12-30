@@ -1,5 +1,6 @@
 'use client'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import { deleteHolidayAction, saveHolidayAction } from '@/app/actions'
 import { Dialog } from '@/components/dialog'
@@ -14,6 +15,7 @@ export function HolidayManager({ rows, today, year, header }: { rows: Holiday[];
   const [edit, setEdit] = useState<Holiday | 'baru' | null>(null)
   const [remove, setRemove] = useState<Holiday | null>(null)
   const { run, pending, error, clearError } = useAction()
+  const router = useRouter()
   const close = () => { setEdit(null); setRemove(null); clearError() }
   const current = edit && edit !== 'baru' ? edit : null
   return (
@@ -40,10 +42,11 @@ export function HolidayManager({ rows, today, year, header }: { rows: Holiday[];
         <form className="space-y-4" onSubmit={(e) => {
           e.preventDefault()
           const f = new FormData(e.currentTarget)
-          run(() => saveHolidayAction({ original: current?.date ?? null, date: String(f.get('date')), name: String(f.get('name')), kind: String(f.get('kind')) as HolidayKind }), close)
+          const date = String(f.get('date'))
+          run(() => saveHolidayAction({ original: current?.date ?? null, date, name: String(f.get('name')), kind: String(f.get('kind')) as HolidayKind }), () => { close(); if (date.slice(0, 4) !== year) router.replace(`/libur?tahun=${date.slice(0, 4)}`) })
         }}>
           <Field label="Nama" htmlFor="libur-nama"><input id="libur-nama" name="name" required maxLength={120} defaultValue={current?.name ?? ''} className="control" /></Field>
-          <Field label="Tanggal" htmlFor="libur-tanggal"><input id="libur-tanggal" name="date" type="date" required defaultValue={current?.date ?? ''} className="control" /></Field>
+          <Field label="Tanggal" htmlFor="libur-tanggal"><input id="libur-tanggal" name="date" type="date" required min="2026-01-01" max="2027-12-31" defaultValue={current?.date ?? ''} className="control" /></Field>
           <Field label="Jenis" htmlFor="libur-jenis"><select id="libur-jenis" name="kind" defaultValue={current?.kind ?? 'perusahaan'} className="control">{Object.entries(HOLIDAY_KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
           <p className="text-sm text-muted">Cuti yang sudah diajukan pada tanggal ini otomatis dikembalikan ke saldo.</p>
           {error && <div role="alert"><Notice tone="bad">{error.message}</Notice></div>}

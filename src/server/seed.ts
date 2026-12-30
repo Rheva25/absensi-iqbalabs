@@ -102,8 +102,11 @@ export function buildSeed(room: Room, now: number) {
 
   const attendance: (typeof s.attendance.$inferInsert)[] = employees.flatMap((p) =>
     eachDate(from, today).flatMap((date) => {
-      if ((p.persona && date >= today) || onLeave(p.id, date)) return []
-      const row = simulateDay(room, { id: p.id, persona: !!p.persona }, date, plan(p.id, date), now)
+      const day = plan(p.id, date)
+      // Peran demo absen sendiri hari ini, kecuali shift-nya sudah selesai sebelum pengunjung datang.
+      const missed = day.kind === 'work' && shiftWindow(date, day.shift).end <= now
+      if ((p.persona && date >= today && !missed) || onLeave(p.id, date)) return []
+      const row = simulateDay(room, { id: p.id, persona: !!p.persona }, date, day, now)
       return row ? [row] : []
     }))
 

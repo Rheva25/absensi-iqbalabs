@@ -20,7 +20,7 @@ export function PageCacher() {
     const hadController = !!navigator.serviceWorker.controller
     const swap = () => { if (hadController && !reloading) { reloading = true; location.reload() } }
     navigator.serviceWorker.addEventListener('controllerchange', swap)
-    void navigator.serviceWorker.register('/sw.js').then((reg) => {
+    void navigator.serviceWorker.register(`/sw.js?v=${process.env.NEXT_PUBLIC_BUILD}`).then((reg) => {
       const check = (sw: ServiceWorker | null) => { if (sw?.state === 'installed' && navigator.serviceWorker.controller) setWaiting(sw) }
       check(reg.waiting)
       reg.addEventListener('updatefound', () => { const sw = reg.installing; sw?.addEventListener('statechange', () => check(sw)) })

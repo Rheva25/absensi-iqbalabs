@@ -32,7 +32,7 @@ export function ShiftGrid({ editable, today, week, department, dates, rows }: { 
           {error && !pick && <p role="alert" className="text-sm font-medium text-bad">{error.message}</p>}
         </div>
       )}
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface" role="region" aria-label="Jadwal mingguan" tabIndex={0}>
+      <div className="relative overflow-x-auto rounded-xl border border-line bg-surface" role="region" aria-label="Jadwal mingguan" tabIndex={0}>
         <table className="w-full min-w-[60rem] border-collapse text-sm">
           <thead><tr className="text-left text-muted"><th scope="col" className="sticky left-0 z-10 w-44 bg-surface px-4 py-3 font-semibold">Karyawan</th>
             {dates.map((d) => <th scope="col" key={d} className={cx('px-1.5 py-3 font-semibold', d === today && 'text-accent')}>{dayName(d)} {Number(d.slice(8))}{d === today && <span className="sr-only"> (hari ini)</span>}</th>)}</tr></thead>
@@ -46,7 +46,7 @@ export function ShiftGrid({ editable, today, week, department, dates, rows }: { 
                   const box = cx('flex min-h-12 w-full flex-col justify-center rounded-lg px-2 py-1 text-left leading-tight', v.tone)
                   return <td key={d.date} className="p-1 align-middle">{editable && d.date >= today
                     ? <button type="button" onClick={() => setPick({ row: r, day: d })} aria-label={`${r.name}, ${longDate(d.date)}: ${v.main} ${v.sub}. Ubah`} className={cx(box, 'ring-inset transition-shadow duration-150 hover:ring-2 hover:ring-accent')}>{body}</button>
-                    : <div className={cx(box, d.date < today && 'opacity-75')}>{body}</div>}</td>
+                    : <div className={box}>{body}</div>}</td>
                 })}
               </tr>
             ))}

@@ -22,6 +22,7 @@ export async function saveHoliday(ctx: Ctx, input: z.infer<typeof holidayInput>)
   requireHr(ctx)
   const { original, date, name, kind } = input
   if (!isDate(date)) throw new UserError('Pilih tanggal libur.', 'date')
+  if (date < '2026-01-01' || date > '2027-12-31') throw new UserError('Kalender libur tersedia untuk 2026 dan 2027.', 'date')
   return transact(ctx.db, async (tx) => {
     const at = (d: string) => and(eq(holidays.roomId, ctx.room.id), eq(holidays.date, d))
     const [before] = original ? await tx.select().from(holidays).where(at(original)) : []
