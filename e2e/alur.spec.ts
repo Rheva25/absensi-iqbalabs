@@ -153,3 +153,20 @@ test('karyawan tidak bisa membuka halaman HR atau laporan', async ({ page }) => 
   expect((await page.request.get('/api/laporan')).status()).toBe(403)
   expect((await page.request.post('/api/absen', { data: {}, headers: { origin: 'https://situs-lain.example' } })).status()).toBe(403)
 })
+
+test('pembatasan ruang tidak bisa diakali dengan alamat palsu', async ({ browser }) => {
+  test.skip(!!process.env.E2E_URL, 'Menghabiskan kuota jaringan penguji di situs publik')
+  const real = `192.0.2.${Math.floor(Math.random() * 250)}`
+  let made = 0
+  for (let i = 0; i < 11; i++) {
+    const context = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': `172.20.${i}.7, ${real}` } })
+    const page = await context.newPage()
+    await page.goto('/')
+    await page.getByRole('button', { name: /^Karyawan/ }).click()
+    const blocked = page.getByText(/Terlalu banyak ruang demo/)
+    await Promise.race([page.waitForURL('**/beranda'), blocked.waitFor()])
+    if (page.url().endsWith('/beranda')) made++
+    await context.close()
+  }
+  expect(made).toBe(10)
+})

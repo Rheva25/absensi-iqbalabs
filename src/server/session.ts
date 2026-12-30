@@ -25,7 +25,8 @@ function secret(): string {
 /** Alamat IP tidak pernah disimpan, hanya sidik jarinya untuk pembatasan. */
 export async function clientIpHash(): Promise<string> {
   const h = await headers()
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'lokal'
+  // x-real-ip ditulis proksi hosting. Entri awal x-forwarded-for bisa dipalsukan pengunjung, jadi hanya yang terakhir dipakai.
+  const ip = h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'lokal'
   return createHmac('sha256', secret()).update(ip).digest('hex')
 }
 
